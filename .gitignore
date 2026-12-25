@@ -1,0 +1,12 @@
+# Local previews and tool caches
+tools/preview/
+__pycache__/
+*.pyc
+.font-cache/
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

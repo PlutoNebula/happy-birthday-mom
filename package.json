@@ -1,0 +1,16 @@
+{
+  "name": "birthday-letter-for-mom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A static, mobile-friendly birthday letter website for mom, deployed with GitHub Pages.",
+  "scripts": {
+    "preview": "python -m http.server 58238 --bind 127.0.0.1",
+    "test:ui": "node tools/qa.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

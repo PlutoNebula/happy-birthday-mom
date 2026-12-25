@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1200, initial-scale=1">
+  <title>生日信分享卡片</title>
+  <style>
+    @font-face {
+      font-family: "Noto Serif";
+      src: url("../assets/fonts/noto-serif-sc-subset.woff2") format("woff2");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Cormorant";
+      src: url("../assets/fonts/cormorant-garamond-subset.woff2") format("woff2");
+      font-weight: 500 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Cormorant";
+      src: url("../assets/fonts/cormorant-garamond-italic-subset.woff2") format("woff2");
+      font-weight: 500 700;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: "Ma Shan";
+      src: url("../assets/fonts/ma-shan-zheng-subset.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 82% 16%, rgba(230, 181, 162, .65), transparent 46%),
+        radial-gradient(ellipse at 8% 94%, rgba(175, 188, 153, .38), transparent 40%),
+        linear-gradient(125deg, #fcf6ee 0%, #f9eee2 48%, #f3decf 100%);
+      color: #3b2a25;
+      font-family: "Noto Serif", serif;
+    }
+    body::before {
+      content: "MOM";
+      position: absolute;
+      right: -12px;
+      bottom: -102px;
+      color: rgba(122, 48, 49, .055);
+      font-family: "Cormorant", serif;
+      font-size: 470px;
+      font-weight: 500;
+      letter-spacing: -.06em;
+      line-height: .72;
+    }
+    .frame {
+      position: absolute;
+      inset: 22px;
+      border: 1px solid rgba(122, 48, 49, .26);
+      border-radius: 5px;
+    }
+    .frame::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(197, 155, 95, .35);
+      border-radius: 2px;
+    }
+    .corner {
+      position: absolute;
+      z-index: 1;
+      width: 190px;
+      color: rgba(122, 48, 49, .34);
+    }
+    .corner--tl { top: 20px; left: 28px; width: 148px; opacity: .86; }
+    .corner--br { right: 26px; bottom: 18px; width: 162px; opacity: .86; transform: rotate(180deg); }
+    .content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding: 58px 94px 56px 104px;
+    }
+    .copy { width: 610px; flex: none; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #7a3031;
+      font-family: "Cormorant", serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 42px; height: 1px; background: currentColor; opacity: .62; }
+    .hello {
+      margin: 27px 0 0 4px;
+      color: #7a3031;
+      font-family: "Ma Shan", "Noto Serif", serif;
+      font-size: 50px;
+      line-height: 1.2;
+    }
+    h1 {
+      margin: 10px 0 0 -4px;
+      color: #3b2a25;
+      font-family: "Noto Serif", serif;
+      font-size: 115px;
+      font-weight: 800;
+      letter-spacing: -.055em;
+      line-height: 1.16;
+      white-space: nowrap;
+    }
+    h1 span { color: #b54a38; }
+    .rule {
+      width: 66px;
+      height: 2px;
+      margin: 28px 0 21px 6px;
+      background: #c59b5f;
+    }
+    .sub {
+      margin-left: 6px;
+      color: #6b574f;
+      font-family: "Noto Serif", serif;
+      font-size: 24px;
+      letter-spacing: .045em;
+      line-height: 1.85;
+    }
+    .sign {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0 0 6px;
+      color: #7a3031;
+      font-family: "Ma Shan", "Noto Serif", serif;
+      font-size: 30px;
+    }
+    .sign::before { content: ""; width: 26px; height: 1px; background: currentColor; opacity: .7; }
+    .art {
+      position: relative;
+      flex: none;
+      width: 336px;
+      height: 420px;
+      margin-right: 8px;
+    }
+    .arch {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 999px 999px 22px 22px;
+      background: #ead0c0;
+      box-shadow: 0 38px 56px -32px rgba(93, 48, 35, .5), 0 0 0 9px rgba(255, 250, 242, .34);
+    }
+    .arch img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sticker {
+      position: absolute;
+      bottom: -24px;
+      left: -48px;
+      display: grid;
+      place-items: center;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: #7a3031;
+      box-shadow: 0 14px 26px rgba(66, 25, 22, .3), inset 0 0 0 1px rgba(244, 220, 193, .3);
+      color: #f4dcc1;
+      text-align: center;
+      transform: rotate(-9deg);
+    }
+    .sticker::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(244, 220, 193, .45);
+      border-radius: 50%;
+    }
+    .sticker b { display: block; font-size: 21px; font-weight: 700; letter-spacing: .08em; line-height: 1.32; }
+    .sticker i { display: block; margin-top: 3px; font-size: 16px; font-style: normal; }
+    .foot {
+      position: absolute;
+      bottom: 48px;
+      left: 110px;
+      color: rgba(107, 87, 79, .82);
+      font-family: "Cormorant", serif;
+      font-size: 16px;
+      font-style: italic;
+      letter-spacing: .08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame"></div>
+  <svg class="corner corner--tl" viewBox="0 0 220 260" fill="none" aria-hidden="true">
+    <path d="M12 246C70 188 112 119 184 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M74 164c-34-2-59-20-63-47 31-1 56 17 63 47ZM112 116c-24-9-38-30-34-55 25 10 38 30 34 55ZM153 62c-15-15-21-35-12-56 18 15 24 36 12 56ZM88 150c21-23 48-32 76-24-17 27-45 38-76 24ZM136 84c22-15 49-16 72-3-23 22-51 26-72 3ZM54 192c18-24 44-36 72-32-14 28-41 42-72 32Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+    <circle cx="184" cy="24" r="5" fill="#b54a38"/><circle cx="93" cy="157" r="4" fill="#c59b5f"/><circle cx="143" cy="91" r="4" fill="#c59b5f"/>
+  </svg>
+  <svg class="corner corner--br" viewBox="0 0 220 260" fill="none" aria-hidden="true">
+    <path d="M12 246C70 188 112 119 184 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M74 164c-34-2-59-20-63-47 31-1 56 17 63 47ZM112 116c-24-9-38-30-34-55 25 10 38 30 34 55ZM153 62c-15-15-21-35-12-56 18 15 24 36 12 56ZM88 150c21-23 48-32 76-24-17 27-45 38-76 24ZM136 84c22-15 49-16 72-3-23 22-51 26-72 3ZM54 192c18-24 44-36 72-32-14 28-41 42-72 32Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+    <circle cx="184" cy="24" r="5" fill="#b54a38"/><circle cx="93" cy="157" r="4" fill="#c59b5f"/><circle cx="143" cy="91" r="4" fill="#c59b5f"/>
+  </svg>
+  <main class="content">
+    <section class="copy">
+      <div class="eyebrow">A birthday letter</div>
+      <div class="hello">亲爱的妈妈，</div>
+      <h1>生日快乐<span>。</span></h1>
+      <div class="rule"></div>
+      <p class="sub">愿往后的日子，有花有光，<br>也有很多让你嘴角上扬的小事。</p>
+      <div class="sign">爱你的孩子</div>
+    </section>
+    <div class="art">
+      <div class="arch"><img src="../assets/images/hero-bouquet.svg" alt=""></div>
+      <div class="sticker"><div><b>生日<br>快乐</b><i>✿</i></div></div>
+    </div>
+  </main>
+  <div class="foot">a little birthday letter · with all my love</div>
+</body>
+</html>

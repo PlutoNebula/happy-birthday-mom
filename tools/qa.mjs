@@ -1,7 +1,7 @@
 /*
  * Optional visual + interaction smoke test.
- * Run a local server first: python -m http.server 8765
- * Then: npm install && npm run test:ui
+ * Terminal A: npm run preview  (http://127.0.0.1:58238/)
+ * Terminal B: npm install && npm run test:ui
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";

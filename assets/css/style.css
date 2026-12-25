@@ -86,7 +86,7 @@ body {
   overflow-x: hidden;
 }
 
-body.is-intro-open {
+.js body.is-intro-open {
   overflow: hidden;
 }
 

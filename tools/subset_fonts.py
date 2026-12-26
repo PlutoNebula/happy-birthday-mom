@@ -6,21 +6,19 @@ maintenance helper for when the copy changes significantly.
 """
 from __future__ import annotations
 
-import json
-import re
-import shutil
+import importlib
+import subprocess
 import sys
+import sysconfig
 import tempfile
 import urllib.request
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "fonts"
 CACHE = Path(tempfile.gettempdir()) / "birthday-font-cache"
 SRC = CACHE / "src"
-DEPS = CACHE / "pydeps"
-for folder in (OUT, SRC, DEPS, OUT / "licenses"):
+for folder in (OUT, SRC, OUT / "licenses"):
     folder.mkdir(parents=True, exist_ok=True)
 
 
@@ -31,27 +29,18 @@ def ensure_brotli() -> None:
     except ImportError:
         pass
 
-    cache = CACHE / "brotli.json"
-    if not cache.exists():
-        url = "https://pypi.org/pypi/brotli/json"
-        with urllib.request.urlopen(url, timeout=30) as response:
-            cache.write_bytes(response.read())
-    data = json.loads(cache.read_text(encoding="utf-8"))
-    candidates = [
-        item for item in data["urls"]
-        if "cp314" in item["filename"] and "win_amd64" in item["filename"] and "cp314-cp314" in item["filename"]
-    ]
-    if not candidates:
-        candidates = [item for item in data["urls"] if item["filename"].endswith("win_amd64.whl")]
-    wheel_url = candidates[0]["url"]
-    wheel_path = CACHE / candidates[0]["filename"]
-    if not wheel_path.exists():
-        print("Downloading brotli wheel…")
-        with urllib.request.urlopen(wheel_url, timeout=60) as response:
-            wheel_path.write_bytes(response.read())
-    with zipfile.ZipFile(wheel_path) as archive:
-        archive.extractall(DEPS)
-    sys.path.insert(0, str(DEPS))
+    abi = sysconfig.get_config_var("SOABI") or sys.implementation.cache_tag
+    deps = CACHE / "pydeps" / f"{sysconfig.get_platform()}-{abi}"
+    sys.path.insert(0, str(deps))
+    try:
+        import brotli  # noqa: F401
+    except ImportError:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "--only-binary=:all:",
+             "--upgrade", "--target", str(deps), "brotli"],
+            check=True,
+        )
+        importlib.invalidate_caches()
 
 
 def download(url: str, target: Path) -> None:

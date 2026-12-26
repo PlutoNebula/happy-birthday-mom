@@ -1591,7 +1591,7 @@ figure {
   --wish-line: rgba(89, 43, 42, 0.24);
   position: relative;
   width: 100%;
-  height: clamp(300px, 25vw, 352px);
+  --wish-min-height: clamp(300px, 25vw, 352px);
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -1633,8 +1633,9 @@ figure {
 
 .wish-card__inner {
   position: relative;
-  display: block;
+  display: grid;
   width: 100%;
+  min-height: var(--wish-min-height);
   height: 100%;
   border-radius: 10px;
   transform-style: preserve-3d;
@@ -1646,8 +1647,10 @@ figure {
 }
 
 .wish-card__face {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1854,8 +1857,7 @@ figure {
   background: rgba(244, 220, 193, 0.24);
 }
 
-.wishes__hint,
-.promises__hint {
+.wishes__hint {
   position: relative;
   z-index: 1;
   display: flex;
@@ -1873,12 +1875,6 @@ figure {
 .wishes__hint > span:first-child {
   color: var(--red);
   font-size: 0.9rem;
-}
-
-.promises__hint > span:first-child {
-  color: var(--gold-deep);
-  font-family: var(--font-latin);
-  font-size: 1rem;
 }
 
 /* ---------- 许愿蛋糕 ---------- */
@@ -2431,193 +2427,6 @@ figure {
   pointer-events: none;
 }
 
-/* ---------- 陪伴券 ---------- */
-
-.promises {
-  overflow: hidden;
-  background: var(--paper);
-  padding-top: clamp(70px, 8vw, 110px);
-}
-
-.promises::before {
-  content: "";
-  position: absolute;
-  right: -140px;
-  bottom: 4%;
-  width: 370px;
-  height: 370px;
-  border: 1px solid rgba(181, 74, 56, 0.08);
-  border-radius: 50%;
-  box-shadow: 0 0 0 50px rgba(181, 74, 56, 0.02), 0 0 0 100px rgba(181, 74, 56, 0.014);
-  pointer-events: none;
-}
-
-.promises .container {
-  position: relative;
-  z-index: 1;
-}
-
-.promise-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 2.4vw, 28px);
-  margin-top: clamp(36px, 4.6vw, 54px);
-}
-
-.promise-card {
-  --cutout: var(--paper);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  min-height: 216px;
-  padding: 25px 30px 22px;
-  overflow: hidden;
-  border: 1px solid rgba(164, 121, 75, 0.25);
-  border-radius: 10px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent 26%),
-    #fffaf2;
-  box-shadow: 0 24px 42px -30px rgba(85, 45, 32, 0.4), 0 4px 10px rgba(85, 45, 32, 0.06);
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease, border-color 0.4s ease;
-}
-
-.promise-card::before,
-.promise-card::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 26px;
-  height: 26px;
-  border: 1px solid rgba(164, 121, 75, 0.25);
-  border-radius: 50%;
-  background: var(--cutout);
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.promise-card::before {
-  left: -14px;
-  clip-path: inset(0 0 0 50%);
-}
-
-.promise-card::after {
-  right: -14px;
-  clip-path: inset(0 50% 0 0);
-}
-
-.promise-card:hover {
-  border-color: rgba(164, 121, 75, 0.45);
-  box-shadow: 0 30px 46px -28px rgba(85, 45, 32, 0.46), 0 4px 10px rgba(85, 45, 32, 0.07);
-  transform: translateY(-4px);
-}
-
-.promise-card[aria-pressed="true"] {
-  border-color: rgba(181, 74, 56, 0.36);
-  box-shadow: 0 24px 42px -30px rgba(85, 45, 32, 0.4), 0 4px 10px rgba(85, 45, 32, 0.06);
-  transform: translateY(0);
-}
-
-.promise-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--red);
-  font-family: var(--font-latin);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  line-height: 1.4;
-}
-
-.promise-card__no {
-  color: var(--ink-faint);
-  letter-spacing: 0.1em;
-}
-
-.promise-card__title {
-  display: block;
-  color: var(--wine);
-  font-family: var(--font-serif);
-  font-size: clamp(1.14rem, 1.8vw, 1.42rem);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-
-.promise-card__text {
-  display: block;
-  flex: 1;
-  color: var(--ink-soft);
-  font-size: 0.88rem;
-  letter-spacing: 0.025em;
-  line-height: 1.8;
-}
-
-.promise-card__bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 11px;
-  border-top: 1px dashed rgba(164, 121, 75, 0.36);
-  color: var(--ink-faint);
-  font-family: var(--font-latin);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.5;
-}
-
-.promise-card__expiry {
-  color: var(--wine);
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-}
-
-.promise-card__expiry::before {
-  content: "有效期 · ";
-  color: var(--ink-faint);
-  font-weight: 400;
-}
-
-.promise-card__stamp {
-  position: absolute;
-  top: 55%;
-  right: 21px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 80px;
-  height: 80px;
-  border: 2px solid var(--red);
-  border-radius: 50%;
-  background: rgba(255, 250, 242, 0.9);
-  box-shadow: inset 0 0 0 3px #fffaf2, inset 0 0 0 4px rgba(181, 74, 56, 0.5);
-  color: var(--red);
-  font-family: var(--font-hand);
-  font-size: 1.25rem;
-  line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-50%) rotate(-12deg) scale(1.55);
-  transition: opacity 0.25s ease, transform 0.38s var(--ease-out);
-}
-
-.promise-card[aria-pressed="true"] .promise-card__stamp {
-  opacity: 0.93;
-  transform: translateY(-50%) rotate(-12deg) scale(1);
-}
-
 /* ---------- 结尾 ---------- */
 
 .closing {
@@ -2795,18 +2604,13 @@ figure {
   transform: translate(-50%, 0);
 }
 
-.noscript {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 20000;
-  padding: 13px 20px;
-  background: var(--wine);
-  color: #fff8ed;
-  font-size: 0.87rem;
-  line-height: 1.7;
-  text-align: center;
+.no-js :is(.site, .skip-link),
+.js .static-letter {
+  display: none;
+}
+
+.static-letter {
+  padding-block: clamp(24px, 6vw, 72px);
 }
 
 /* =========================================================
@@ -2891,7 +2695,7 @@ figure {
   }
 
   .wish-card {
-    height: clamp(270px, 39vw, 328px);
+    --wish-min-height: clamp(270px, 39vw, 328px);
   }
 
   .wish-card__title {
@@ -2921,31 +2725,6 @@ figure {
 
   .cake-result__title {
     justify-content: center;
-  }
-
-  /* On narrow tickets the stamp would cover a whole line of the promise.
-     Let it sit behind the text as a soft ink watermark instead. */
-  .promise-card > span:not(.promise-card__stamp) {
-    position: relative;
-    z-index: 2;
-  }
-
-  .promise-card__stamp {
-    top: 50%;
-    right: 50%;
-    z-index: 1;
-    width: 88px;
-    height: 88px;
-    border-color: rgba(181, 74, 56, 0.55);
-    background: transparent;
-    box-shadow: inset 0 0 0 2px rgba(181, 74, 56, 0.32);
-    font-size: 1.2rem;
-    transform: translate(50%, -50%) rotate(-12deg) scale(1.55);
-  }
-
-  .promise-card[aria-pressed="true"] .promise-card__stamp {
-    opacity: 0.24;
-    transform: translate(50%, -50%) rotate(-12deg) scale(1);
   }
 
   .closing__sprig {
@@ -3276,7 +3055,7 @@ figure {
   }
 
   .wish-card {
-    height: 254px;
+    --wish-min-height: 254px;
     border-radius: 8px;
   }
 
@@ -3371,8 +3150,7 @@ figure {
     font-size: 0.56rem;
   }
 
-  .wishes__hint,
-  .promises__hint {
+  .wishes__hint {
     margin-top: 21px;
     font-size: 0.72rem;
   }
@@ -3415,60 +3193,6 @@ figure {
 
   .cake-copy .btn {
     min-height: 50px;
-  }
-
-  .promises {
-    padding-top: 66px;
-  }
-
-  .promise-grid {
-    gap: 12px;
-    margin-top: 34px;
-  }
-
-  .promise-card {
-    gap: 8px;
-    min-height: 206px;
-    padding: 17px 14px 14px;
-    border-radius: 8px;
-  }
-
-  .promise-card::before,
-  .promise-card::after {
-    width: 18px;
-    height: 18px;
-  }
-
-  .promise-card::before { left: -10px; }
-  .promise-card::after { right: -10px; }
-
-  .promise-card__top {
-    font-size: 0.54rem;
-    letter-spacing: 0.11em;
-  }
-
-  .promise-card__title {
-    font-size: clamp(1rem, 4.5vw, 1.14rem);
-    letter-spacing: 0.01em;
-    line-height: 1.5;
-  }
-
-  .promise-card__text {
-    font-size: 0.79rem;
-    letter-spacing: 0.005em;
-    line-height: 1.78;
-  }
-
-  .promise-card__bottom {
-    gap: 4px;
-    padding-top: 8px;
-    font-size: 0.52rem;
-    letter-spacing: 0.07em;
-  }
-
-  .promise-card__expiry {
-    font-size: 0.62rem;
-    letter-spacing: 0.01em;
   }
 
   .closing {
@@ -3587,7 +3311,7 @@ figure {
   }
 
   .wish-card {
-    height: 246px;
+    --wish-min-height: 246px;
   }
 
   .wish-card__face {
@@ -3611,31 +3335,15 @@ figure {
     font-size: 0.52rem;
   }
 
-  .promise-card {
-    min-height: 202px;
-    padding: 15px 12px 13px;
-  }
-
-  .promise-card__text {
-    font-size: 0.76rem;
-  }
 }
 
 @media (max-width: 349px) {
-  .promise-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .promise-card {
-    min-height: 170px;
-  }
-
   .wishes__hint {
     font-size: 0.68rem;
   }
 
   .wish-card {
-    height: 252px;
+    --wish-min-height: 252px;
   }
 
   .wish-card__text {

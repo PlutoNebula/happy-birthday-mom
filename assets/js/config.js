@@ -125,36 +125,6 @@ window.BIRTHDAY_CONFIG = {
     message: "从今天起，好事会一件一件来。你只管开心，剩下的交给时间。",
   },
 
-  promises: {
-    eyebrow: "PROMISES, NOT JUST TODAY",
-    title: "爱不只在今天，\n也在往后的每一天",
-    lead: "四张没有期限的陪伴券，请你慢慢用。",
-    hint: "轻点卡片，把这份承诺收下",
-    stamp: "收下啦",
-    items: [
-      {
-        title: "包一顿你爱吃的饭",
-        text: "这次换我掌勺，你只管坐着等。",
-        expiry: "永久有效",
-      },
-      {
-        title: "陪你去想去的地方",
-        text: "慢慢走，不赶时间，听你讲一路的话。",
-        expiry: "永久有效",
-      },
-      {
-        title: "做你最耐心的听众",
-        text: "放下手机，认真听你说说最近的事。",
-        expiry: "永久有效",
-      },
-      {
-        title: "给你一个大大的\n拥抱",
-        text: "像小时候你抱我那样，抱久一点。",
-        expiry: "永久有效",
-      },
-    ],
-  },
-
   closing: {
     eyebrow: "HAPPY BIRTHDAY, MOM",
     title: "{momName}，生日快乐",

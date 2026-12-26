@@ -1,6 +1,6 @@
 # 给妈妈的一封生日信
 
-一个不需要构建的静态生日网站：拆开信封、读信、翻花笺、吹蜡烛许愿，再收下四张长期有效的陪伴券。手机和电脑都已适配，推送代码即可由 GitHub Pages 自动发布。
+一个不需要构建的静态生日网站：拆开信封、读信、翻花笺、吹蜡烛许愿。手机和电脑都已适配，推送代码即可由 GitHub Pages 自动发布。
 
 **在线访问：** <https://plutonebula.github.io/happy-birthday-mom/>
 
@@ -17,7 +17,6 @@
 - **时光相册**：四张原创生活插画；手机上左右滑动，电脑上四张错落摆放。可以换成真实照片。
 - **四张花笺**：健康、欢喜、自在、被爱。轻点翻开，再点合上。
 - **许愿蛋糕**：五支蜡烛可以逐支吹灭，也可以一键吹灭；全部熄灭后出现许愿寄语和花瓣，还能重新点亮。
-- **四张陪伴券**：点一下盖上“收下啦”印章，像一张可以兑现的承诺。
 - **音乐盒**：原创八音盒小曲，右上角随时暂停/继续；也可以从开场“安静地打开”，不播放音乐。
 - **细节照顾**：手机安全区、触摸反馈、键盘操作、读屏标签、`prefers-reduced-motion` 减弱动态效果；没有统计脚本、外部 CDN、Cookie 或追踪请求。
 - **零运行时依赖**：纯 HTML / CSS / JavaScript，字体、音频、插画都在仓库内；不需要 npm 构建。
@@ -37,6 +36,8 @@ python -m http.server 58238 --bind 127.0.0.1
 
 主要文案集中在 [`assets/js/config.js`](assets/js/config.js)，保存后刷新页面即可，不用重新构建。
 
+浏览器禁用 JavaScript 或脚本加载失败时，会显示一段静态祝福。可以在 [`index.html`](index.html) 的 `static-letter` 区块修改这段祝福和落款。
+
 | 想改什么 | 改哪里 |
 | --- | --- |
 | 称呼、落款 | `site.momName`、`site.sender`；文案里的 `{momName}`、`{sender}` 会自动替换 |
@@ -46,7 +47,6 @@ python -m http.server 58238 --bind 127.0.0.1
 | 相册照片和说明 | `memories.items` |
 | 花笺祝福 | `wishes.items`（`tone` 可选 `rose`、`gold`、`sage`、`wine`） |
 | 许愿后的寄语 | `cake.messageTitle`、`cake.message` |
-| 陪伴券 | `promises.items`；标题里写 `\n` 可手动换行 |
 | 结尾文案、分享文字 | `closing`、`footer` |
 | 音乐盒 | 保持文件名不变，替换 [`birthday-music-box.mp3`](assets/audio/birthday-music-box.mp3)；或改 [`assets/js/main.js`](assets/js/main.js) 里的音频路径 |
 
@@ -110,7 +110,7 @@ npm run preview          # 终端 A：启动本地服务器（http://127.0.0.1:5
 npm run test:ui          # 终端 B：桌面、平板、手机与减弱动态效果检查
 ```
 
-可以用 `BASE_URL` 指定别的本地地址，用 `CHROME_PATH` 指定浏览器路径。测试会覆盖：开场键盘焦点与滚动锁、音乐开关、花笺翻转、逐支吹蜡烛与重置、陪伴券盖章、分享复制、回放信封、手机相册横滑、手机端触控、页面横向溢出、控制台/资源错误，以及减弱动态效果模式。截图和结果保存在 `tools/preview/`（不提交）。
+可以用 `BASE_URL` 指定别的本地地址，用 `CHROME_PATH` 指定浏览器路径。测试会覆盖：开场键盘焦点与滚动锁、音乐开关、花笺翻转、逐支吹蜡烛与重置、分享复制、回放信封、手机相册横滑、手机端触控、页面横向溢出、控制台/资源错误，以及减弱动态效果模式。截图和结果保存在 `tools/preview/`（不提交）。
 
 另外做过的人工/工具检查：
 

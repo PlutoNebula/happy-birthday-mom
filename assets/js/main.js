@@ -117,6 +117,7 @@
       const card = $(".wish-card", fragment);
       const front = $(".wish-card__front", fragment);
       const back = $(".wish-card__back", fragment);
+      const message = $(".wish-card__text", fragment);
       const number = String(index + 1).padStart(2, "0");
 
       card.dataset.tone = item.tone || "rose";
@@ -124,7 +125,8 @@
       $(".wish-card__title", fragment).textContent = interpolate(item.title || "");
       $(".wish-card__en", fragment).textContent = interpolate(item.en || "");
       $(".wish-card__back-title", fragment).textContent = interpolate(item.title || "");
-      $(".wish-card__text", fragment).textContent = interpolate(item.text || "");
+      message.textContent = interpolate(item.text || "");
+      message.id = "wish-message-" + number;
       card.setAttribute("aria-label", "翻开写着“" + interpolate(item.title || "祝福") + "”的花笺");
       card.setAttribute("aria-pressed", "false");
       front.setAttribute("aria-hidden", "false");
@@ -135,54 +137,11 @@
         card.setAttribute("aria-pressed", String(willOpen));
         front.setAttribute("aria-hidden", String(willOpen));
         back.setAttribute("aria-hidden", String(!willOpen));
+        if (willOpen) card.setAttribute("aria-describedby", message.id);
+        else card.removeAttribute("aria-describedby");
         card.setAttribute(
           "aria-label",
           (willOpen ? "合上写着“" : "翻开写着“") + interpolate(item.title || "祝福") + "”的花笺"
-        );
-      });
-
-      host.appendChild(fragment);
-    });
-
-    if (!items.length) {
-      host.hidden = true;
-    } else {
-      host.classList.add("reveal");
-      host.style.setProperty("--reveal-delay", "80ms");
-    }
-  }
-
-  function renderPromises() {
-    const host = $("#promiseGrid");
-    const template = $("#promiseTemplate");
-    if (!host || !template) return;
-
-    const items = (CONFIG.promises && CONFIG.promises.items) || [];
-    const stampText = interpolate((CONFIG.promises && CONFIG.promises.stamp) || "收下啦");
-    host.textContent = "";
-    items.forEach((item, index) => {
-      const fragment = template.content.cloneNode(true);
-      const card = $(".promise-card", fragment);
-      const title = interpolate(item.title || "");
-      const titleFlat = title.replace(/\s*\n\s*/g, "");
-      const text = interpolate(item.text || "");
-
-      $(".promise-card__no", fragment).textContent = "NO. " + String(index + 1).padStart(2, "0");
-      setText($(".promise-card__title", fragment), title, true);
-      $(".promise-card__text", fragment).textContent = text;
-      $(".promise-card__expiry", fragment).textContent = interpolate(item.expiry || "永久有效");
-      $(".promise-card__stamp", fragment).textContent = stampText;
-      card.setAttribute("aria-pressed", "false");
-      card.setAttribute("aria-label", "收下这份承诺：" + titleFlat + "。" + text);
-
-      card.addEventListener("click", () => {
-        const accepted = card.getAttribute("aria-pressed") !== "true";
-        card.setAttribute("aria-pressed", String(accepted));
-        card.setAttribute(
-          "aria-label",
-          accepted
-            ? "已收下这份承诺：" + titleFlat + "。再点一下可以放回。"
-            : "收下这份承诺：" + titleFlat + "。" + text
         );
       });
 
@@ -306,11 +265,12 @@
   /* ---------- 音乐盒 ---------- */
 
   const soundToggle = $("#soundToggle");
-  const audio = new Audio("assets/audio/birthday-music-box.mp3");
+  const audio = new Audio();
   audio.loop = true;
-  audio.preload = "auto";
+  audio.preload = "none";
   audio.volume = 0.72;
   let musicWanted = false;
+  let playRequest = 0;
   let audioErrorShown = false;
 
   function updateSoundUI(isPlaying) {
@@ -320,8 +280,10 @@
   }
 
   function startMusic(restart) {
+    const request = ++playRequest;
     musicWanted = true;
     audioErrorShown = false;
+    if (!audio.src) audio.src = "assets/audio/birthday-music-box.mp3";
     if (restart) {
       try {
         if (audio.readyState > 0) audio.currentTime = 0;
@@ -337,6 +299,7 @@
     }
     if (playPromise && typeof playPromise.then === "function") {
       playPromise.catch(() => {
+        if (request !== playRequest) return;
         musicWanted = false;
         updateSoundUI(false);
         if (!audioErrorShown) {
@@ -348,6 +311,7 @@
   }
 
   function stopMusic() {
+    playRequest += 1;
     musicWanted = false;
     audio.pause();
     updateSoundUI(false);
@@ -376,6 +340,7 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
+        playRequest += 1;
         if (!audio.paused) audio.pause();
       } else if (musicWanted) {
         startMusic(false);
@@ -435,6 +400,10 @@
     intro.classList.add("is-leaving");
     document.body.classList.remove("is-intro-open");
     setSiteInert(false);
+    if (window.location.hash) {
+      history.replaceState(history.state, "", window.location.href.split("#")[0]);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
     if (hero) hero.classList.add("is-entered");
 
     if (withMusic) {
@@ -464,7 +433,7 @@
     intro.classList.remove("is-leaving");
     document.body.classList.add("is-intro-open");
     setSiteInert(true);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
     window.requestAnimationFrame(() => {
       if (introOpenButton) introOpenButton.focus({ preventScroll: true });
     });
@@ -615,8 +584,9 @@
       /* 继续尝试更通用的复制方式 */
     }
 
+    const area = document.createElement("textarea");
+    const previousFocus = document.activeElement;
     try {
-      const area = document.createElement("textarea");
       area.value = text;
       area.setAttribute("readonly", "");
       area.style.position = "fixed";
@@ -627,11 +597,12 @@
       area.focus();
       area.select();
       area.setSelectionRange(0, area.value.length);
-      const copied = document.execCommand("copy");
-      document.body.removeChild(area);
-      return copied;
+      return document.execCommand("copy");
     } catch (error) {
       return false;
+    } finally {
+      area.remove();
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
     }
   }
 
@@ -676,15 +647,13 @@
       .map((link) => document.getElementById(link.getAttribute("data-section")))
       .filter(Boolean);
     let ticking = false;
+    let currentSection;
 
     function update() {
       ticking = false;
       const scrollTop = window.scrollY || window.pageYOffset || 0;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
-
-      if (progressBar) progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
-      if (topbar) topbar.classList.toggle("is-scrolled", scrollTop > 24);
 
       const probe = scrollTop + window.innerHeight * 0.34;
       let activeId = "";
@@ -693,6 +662,10 @@
         if (top <= probe) activeId = section.id;
       });
       if (ratio > 0.985 && sections.length) activeId = sections[sections.length - 1].id;
+      if (progressBar) progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+      if (topbar) topbar.classList.toggle("is-scrolled", scrollTop > 24);
+      if (activeId === currentSection) return;
+      currentSection = activeId;
       navLinks.forEach((link) => {
         const isActive = link.getAttribute("data-section") === activeId;
         link.classList.toggle("is-active", isActive);
@@ -715,13 +688,14 @@
   /* ---------- 启动 ---------- */
 
   function init() {
+    if (!window.BIRTHDAY_CONFIG) return;
     bindContent();
     renderLetter();
     renderMemories();
     renderWishes();
-    renderPromises();
     initCake();
     initMusic();
+    document.documentElement.classList.replace("no-js", "js");
     initIntro();
     initShare();
     initScrollUI();

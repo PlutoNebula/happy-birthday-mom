@@ -28,10 +28,8 @@
   <link rel="preload" href="assets/fonts/noto-serif-sc-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>
-    document.documentElement.classList.remove('no-js');
-    document.documentElement.classList.add('js');
-  </script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
 </head>
 <body class="is-intro-open">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -105,7 +103,6 @@
       <a href="#memories" data-section="memories"><span>时光</span></a>
       <a href="#wishes" data-section="wishes"><span>花笺</span></a>
       <a href="#wish" data-section="wish"><span>许愿</span></a>
-      <a href="#promises" data-section="promises"><span>陪伴</span></a>
       <a href="#closing" data-section="closing"><span>祝福</span></a>
     </nav>
 
@@ -302,19 +299,6 @@
         <div class="cake-section__hem" aria-hidden="true"></div>
       </section>
 
-      <!-- 陪伴券 -->
-      <section class="section promises" id="promises" aria-labelledby="promisesTitle">
-        <div class="container">
-          <header class="section-heading section-heading--left reveal">
-            <p class="eyebrow" data-bind="promises.eyebrow"></p>
-            <h2 id="promisesTitle" data-bind="promises.title" data-break="true"></h2>
-            <p class="section-heading__lead" data-bind="promises.lead"></p>
-          </header>
-          <div class="promise-grid" id="promiseGrid"></div>
-          <p class="promises__hint"><span aria-hidden="true">↓</span> <span data-bind="promises.hint"></span></p>
-        </div>
-      </section>
-
       <!-- 结尾 -->
       <section class="section closing" id="closing" aria-labelledby="closingTitle">
         <div class="closing__sprig closing__sprig--left" aria-hidden="true">
@@ -354,9 +338,15 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <noscript>
-    <div class="noscript">这封生日信需要开启 JavaScript 才能拆开。请在浏览器设置中允许 JavaScript，再刷新页面。</div>
-  </noscript>
+  <main class="static-letter container section">
+    <article class="letter-paper">
+      <h1 class="letter-paper__greeting">妈妈，生日快乐。</h1>
+      <div class="letter-paper__body">
+        <p>愿往后的日子，有花有光，也有很多很多让你嘴角上扬的小事。</p>
+      </div>
+      <p class="letter-paper__signature">爱你的孩子</p>
+    </article>
+  </main>
 
   <template id="memoryTemplate">
     <figure class="memory-card">
@@ -389,17 +379,5 @@
     </button>
   </template>
 
-  <template id="promiseTemplate">
-    <button class="promise-card" type="button" aria-pressed="false">
-      <span class="promise-card__top"><span>LOVE COUPON</span><span class="promise-card__no"></span></span>
-      <span class="promise-card__title"></span>
-      <span class="promise-card__text"></span>
-      <span class="promise-card__bottom"><span>NO EXPIRY</span><span class="promise-card__expiry"></span></span>
-      <span class="promise-card__stamp" aria-hidden="true"></span>
-    </button>
-  </template>
-
-  <script src="assets/js/config.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
 </body>
 </html>

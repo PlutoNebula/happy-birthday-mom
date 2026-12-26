@@ -131,23 +131,18 @@ try {
     "toast: " + (await desktopPage.locator("#toast").textContent()));
   await shot(desktopPage, "desktop-02-hero.png");
 
-  const sectionShots = ["letter", "memories", "wishes", "wish", "promises", "closing"];
+  const sectionShots = ["letter", "memories", "wishes", "wish", "closing"];
   for (const id of sectionShots) {
     await scrollToSection(desktopPage, id);
     await shot(desktopPage, `desktop-${id}.png`);
   }
 
-  // Flip a wish and accept a promise
+  // Flip a wish
   await scrollToSection(desktopPage, "wishes");
   await desktopPage.locator(".wish-card").first().click();
   await desktopPage.waitForTimeout(900);
   check("wish card flips open", (await desktopPage.locator(".wish-card").first().getAttribute("aria-pressed")) === "true");
   await shot(desktopPage, "desktop-wishes-flipped.png");
-  await scrollToSection(desktopPage, "promises");
-  await desktopPage.locator(".promise-card").first().click();
-  await desktopPage.waitForTimeout(500);
-  check("promise card can be accepted", (await desktopPage.locator(".promise-card").first().getAttribute("aria-pressed")) === "true");
-  await shot(desktopPage, "desktop-promises-accepted.png");
 
   // Blow out all candles manually
   await scrollToSection(desktopPage, "wish");
@@ -219,10 +214,10 @@ try {
   await shot(mobilePage, "mobile-01-intro.png");
   const introMetrics = await mobilePage.evaluate(() => {
     const node = document.querySelector(".intro__inner");
-    const button = document.querySelector("#introOpen");
+    const buttons = [...node.querySelectorAll("button")];
     const rect = node.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
-    return { top: rect.top, bottom: rect.bottom, viewportHeight: innerHeight, buttonBottom: buttonRect.bottom, scrollHeight: document.querySelector("#intro").scrollHeight };
+    const buttonBottom = Math.max(...buttons.map((button) => button.getBoundingClientRect().bottom));
+    return { top: rect.top, bottom: rect.bottom, viewportHeight: innerHeight, buttonBottom, scrollHeight: document.querySelector("#intro").scrollHeight };
   });
   check("mobile intro buttons fit within the first viewport", introMetrics.top >= 0 && introMetrics.buttonBottom <= introMetrics.viewportHeight, JSON.stringify(introMetrics));
 
@@ -247,17 +242,12 @@ try {
   check("mobile gallery scrolls horizontally", galleryAfter > galleryBefore, `${galleryBefore} -> ${galleryAfter}`);
   await shot(mobilePage, "mobile-memories-scrolled.png");
 
-  // wish and promise interactions by touch
+  // Flip a wish by touch
   await scrollToSection(mobilePage, "wishes");
   await mobilePage.locator(".wish-card").nth(1).tap();
   await mobilePage.waitForTimeout(900);
   check("mobile wish card flips on tap", (await mobilePage.locator(".wish-card").nth(1).getAttribute("aria-pressed")) === "true");
   await shot(mobilePage, "mobile-wishes-flipped.png");
-
-  await scrollToSection(mobilePage, "promises");
-  await mobilePage.locator(".promise-card").nth(2).tap();
-  await mobilePage.waitForTimeout(500);
-  await shot(mobilePage, "mobile-promises-accepted.png");
 
   await scrollToSection(mobilePage, "wish");
   await mobilePage.locator("#cakeButton").tap();
@@ -282,10 +272,10 @@ try {
     const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const height = document.documentElement.scrollHeight;
     for (let y = 0; y <= height; y += 500) {
-      window.scrollTo(0, y);
+      window.scrollTo({ top: y, behavior: "instant" });
       await delay(90);
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
   });
   await mobilePage.waitForTimeout(900);
   await shot(mobilePage, "mobile-00-full.png", { fullPage: true });
@@ -305,6 +295,26 @@ try {
   const tabletOverflow = await overflowReport(tabletPage);
   check("tablet has no document-level overflow", tabletOverflow.documentWidth <= 769, JSON.stringify(tabletOverflow));
   check("tablet has no console/page/resource errors", tabletErrors.length === 0, tabletErrors.join(" | "));
+
+  const linkedPage = await tablet.newPage();
+  await linkedPage.setViewportSize({ width: 814, height: 848 });
+  await linkedPage.goto(new URL("#letter", baseUrl).href, { waitUntil: "networkidle" });
+  await linkedPage.locator("#introOpen").click();
+  await linkedPage.locator("#intro").waitFor({ state: "hidden" });
+  // Allow any smooth scroll initiated during the opening to settle.
+  await linkedPage.waitForTimeout(900);
+  const heroPosition = await linkedPage.locator("#heroTitle").evaluate((title) => {
+    const rect = title.getBoundingClientRect();
+    const headerBottom = document.querySelector("#topbar").getBoundingClientRect().bottom;
+    return { y: window.scrollY, visible: rect.height > 0 && rect.top >= headerBottom && rect.bottom <= innerHeight };
+  });
+  check("opening from #letter shows the hero at the page top", heroPosition.y === 0 && heroPosition.visible, JSON.stringify(heroPosition));
+  await linkedPage.locator('.hero__actions a[href="#letter"]').click();
+  await linkedPage.waitForFunction(() => {
+    const rect = document.querySelector("#letterTitle").getBoundingClientRect();
+    return location.hash === "#letter" && scrollY > 0 && rect.top >= 0 && rect.bottom <= innerHeight;
+  });
+  check("the hero link reaches the letter after opening from #letter", true);
   await tablet.close();
 
   // Reduced-motion visitors get a short open transition and no falling petals.
